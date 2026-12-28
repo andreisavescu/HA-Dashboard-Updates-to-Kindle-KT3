@@ -1,6 +1,6 @@
-# Kindle Wi-Fi Wake/Resume & Dashboard Handoff
+# Kindle RTC Wake/Resume & Dashboard Handoff
 
-**Updated:** 2026-12-28. This document consolidates the earlier memory handoff and the later session details supplied for this repository. Where the final on-device fix is unknown, that uncertainty is explicit.
+**Updated:** 2026-12-28. This document consolidates the supplied device and troubleshooting notes. Unverified behavior is identified rather than presented as working.
 
 ## Device and environment
 
@@ -11,32 +11,17 @@
 - Dashboard PNG: 600×800.
 - Kindle SSH address used during testing: `192.168.1.30`.
 
-## Architecture A — Dash Sync and merged native `powerd` controller
+## Direct RTC prototype and KUAL HA-Dashboard
 
-The earlier investigation included `/mnt/us/extensions/dashsync/`, with `update.sh`, `config.sh`, and `scheduler.sh`. One observed Wi-Fi state after automatic RTC wake had `wpa_state=COMPLETED` and an IP address while `com.lab126.wifid` `cmState` remained `PENDING`; manual power-button wake reached `CONNECTED`.
+This is the sole controller approach documented by this repository.
 
-Separately, the morning weather work centered on `/mnt/us/rtc-weather-controller.merged.sh`. This controller uses the Kindle's native LIPC/powerd event loop, not the direct `rtcwake` loop:
-
-- `lipc-wait-event` listens for events from `com.lab126.powerd`.
-- It detects the native screensaver transition.
-- On `readyToSuspend`, it requests a wake with `lipc-set-prop -i com.lab126.powerd rtcWakeup "$INTERVAL"`.
-- It updates the two native screensaver images and handles wake/Wi-Fi recovery.
-
-The active file was restored from `.merged.sh` and its interval changed from 300 to 120 seconds during the later handoff conversation. Shell syntax validation passed. A captured log showed initial image download success, native screensaver transition, 120-second wake scheduling, and a wake. One cycle did not recover Wi-Fi within the controller's 30-second wait and skipped that refresh.
-
-A later lock/startup issue was reported. The user then fixed the problem with Gemini in approximately ten minutes. The exact final change and final state of this branch have not been supplied; do not claim the intermediate state is the final working version.
-
-## Architecture B — direct RTC prototype and KUAL HA-Dashboard
-
-This is a distinct implementation path from Architecture A.
-
-The prototype used the RTC0 device directly, with the tested suspend command:
+The prototype uses the RTC0 device directly, with the tested suspend command:
 
 ```sh
 rtcwake -d /dev/rtc0 -m mem -s 60
 ```
 
-Two consecutive 60-second suspend/resume tests succeeded in approximately 62 seconds each. The test restored the original RTC0 wakeup setting (`disabled`). This demonstrated RTC0 wake capability on this device; it did not alone prove Wi-Fi recovery.
+Two consecutive 60-second suspend/resume tests succeeded in approximately 62 seconds each. The test restored the original RTC0 wakeup setting (`disabled`). This demonstrated RTC0 wake capability on this device; it did not alone prove that the complete dashboard refresh and Wi-Fi recovery workflow was reliable.
 
 The later session notes describe:
 
@@ -50,6 +35,8 @@ The later session notes describe:
 - Low-battery text is displayed using `/usr/sbin/eips` at row 32.
 
 The full prototype and full launcher were not included in the supplied session text. This repository therefore records the known patch and behavior but does not invent a complete runnable controller.
+
+The earlier native `powerd`/LIPC controller was not demonstrated to be working reliably. It is intentionally not included as an implementation or alternative architecture here.
 
 ## Low-battery `eips` details
 
@@ -79,20 +66,18 @@ Display findings:
 
 ## Preserve unrelated extensions
 
-The user explicitly required USBNetwork to remain intact. Do not alter:
+Do not alter:
 - `/mnt/us/extensions/usbnet/`
 - `/mnt/us/extensions/linkss/`
 - `/mnt/us/extensions/MRInstaller/`
 - `/mnt/us/extensions/dashsync/`
 
-Dash Sync is separate. Its complete behavior was not established in the handoff; do not infer it from its name.
+Dash Sync is separate from HA-Dashboard; keep its files and behavior independent.
 
 ## Important paths
 
 | Purpose | Path |
 |---|---|
-| Merged morning controller | `/mnt/us/rtc-weather-controller.merged.sh` |
-| Active merged-controller path used during restore | `/mnt/us/rtc-weather-controller.sh` |
 | Direct RTC prototype | `/mnt/us/rtc-weather-prototype.sh` |
 | Runtime copy named in later session | `/mnt/us/rtc-weather-2min.sh` |
 | Controller log | `/mnt/us/rtc-weather-controller.log` |
@@ -104,8 +89,8 @@ Dash Sync is separate. Its complete behavior was not established in the handoff;
 
 ## Guardrails for future work
 
-1. Keep the two architectures separate in docs and code.
-2. Do not infer the final Gemini fix; add it only when its exact changes are available.
+1. Keep this repository focused on the direct RTC prototype.
+2. Do not describe the earlier native `powerd`/LIPC controller as working or as a supported alternative.
 3. Back up scripts before edits and validate with `/bin/sh -n`.
 4. Preserve USBNetwork, linkss, MRInstaller, and Dash Sync.
 5. Never delete a lock until confirming no controller process is active.
