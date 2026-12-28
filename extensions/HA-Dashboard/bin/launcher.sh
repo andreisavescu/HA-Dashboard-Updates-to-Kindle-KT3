@@ -18,10 +18,10 @@ case "$1" in
         cp -f "$SCRIPT" "$RUN_SCRIPT"
         sed -i 's/^INTERVAL=[0-9]*$/INTERVAL=900/' "$RUN_SCRIPT"
         chmod 755 "$RUN_SCRIPT"
-        echo "$(date '+%Y-%m-%d %H:%M:%S') KUAL: waiting 10s before starting 2-min weather updates" >> "$LOG"
+        echo "$(date '+%Y-%m-%d %H:%M:%S') KUAL: waiting 10s before starting 15-min dashboard updates" >> "$LOG"
         (
             sleep 10
-            echo "$(date '+%Y-%m-%d %H:%M:%S') KUAL: starting 2-min weather updates" >> "$LOG"
+            echo "$(date '+%Y-%m-%d %H:%M:%S') KUAL: starting 15-min dashboard updates" >> "$LOG"
             nohup /bin/sh "$RUN_SCRIPT" >/dev/null 2>&1 &
         ) &
         ;;
