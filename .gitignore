@@ -1,0 +1,9 @@
+*.bak
+*.tmp
+*.log
+*.trace
+*.trace.*
+*.pid
+SAMPLING
+.DS_Store
+Thumbs.db
