@@ -8,7 +8,7 @@ Scripts, KUAL integration notes, and diagnostics for refreshing a Home Assistant
 
 This repository documents one approach:
 
-1. **Direct RTC prototype** — a separate `rtcwake -d /dev/rtc0 -m mem` approach, later paired with a KUAL launcher and a low-battery `eips` overlay. The later session notes describe a 15-minute interval (`INTERVAL=900`).
+1. **Direct RTC prototype** — a separate `rtcwake -d /dev/rtc0 -m mem` approach, later paired with a KUAL launcher and a low-battery `eips` overlay. The committed prototype and KUAL launcher both use a 15-minute interval (`INTERVAL=900`). The prototype displays a low-battery warning at or below 20%.
 
 The earlier native `powerd`/LIPC controller was not demonstrated to be working reliably and is intentionally excluded from this project's documented implementation.
 
@@ -34,7 +34,9 @@ Change the endpoint to your own Home Assistant image URL.
 - `docs/DIAGNOSTICS.md` — read-only Wi-Fi, RTC, and capture notes.
 - `scripts/capture/sample.sh` — five-second state sampler for an unattended capture.
 - `scripts/rtc-weather-prototype.PATCH.md` — exact known patch notes; the full device script is intentionally not fabricated.
-- `extensions/HA-Dashboard/README.md` — KUAL launcher requirements and patch reference.
+- `extensions/HA-Dashboard/config.xml` and `menu.json` — KUAL extension metadata and menu.
+- `extensions/HA-Dashboard/bin/launcher.sh` — active KUAL launch path.
+- `extensions/HA-Dashboard/bin/controller.sh` — present on the device, but not called by the menu launcher; its role is not confirmed.
 
 ## Device paths used during development
 
