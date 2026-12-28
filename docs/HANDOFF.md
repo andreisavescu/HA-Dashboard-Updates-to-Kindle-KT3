@@ -23,18 +23,22 @@ rtcwake -d /dev/rtc0 -m mem -s 60
 
 Two consecutive 60-second suspend/resume tests succeeded in approximately 62 seconds each. The test restored the original RTC0 wakeup setting (`disabled`). This demonstrated RTC0 wake capability on this device; it did not alone prove that the complete dashboard refresh and Wi-Fi recovery workflow was reliable.
 
-The later session notes describe:
+The supplied device files confirm:
 
 - Prototype file: `/mnt/us/rtc-weather-prototype.sh`.
-- Configured interval: `INTERVAL=900` (15 minutes).
+- Configured interval in `rtc-weather-prototype.sh`: `INTERVAL=900` (15 minutes).
+- Low-battery overlay threshold in the prototype: `BAT <= 20`.
 - Active runtime copy: `/mnt/us/rtc-weather-2min.sh` (filename does not match the recorded 900-second setting; inspect contents rather than relying on its name).
 - KUAL extension: `/mnt/us/extensions/HA-Dashboard/`.
-- Launcher behavior described in the session: copies/starts the runtime script, applies a 10-second exit delay, and preserves `INTERVAL=900`.
+- `config.xml` loads `menu.json`; the menu's **Start HA Dashboard** action invokes `bin/launcher.sh`.
+- `launcher.sh` copies the prototype to `rtc-weather-2min.sh`, applies `INTERVAL=900`, waits 10 seconds, and starts the runtime copy.
+- The launcher's original log text said “2-min” despite the 900-second interval; the committed launcher text is corrected to “15-min”.
+- `bin/controller.sh` is also present in the supplied extension directory, but is not invoked by the menu/launcher chain. Its separate role remains unconfirmed.
 - Battery warning threshold: 20%, temporarily 40% during testing.
 - Battery percentage is read from `gasgauge-info -s`.
 - Low-battery text is displayed using `/usr/sbin/eips` at row 32.
 
-The full prototype and full launcher were not included in the supplied session text. This repository therefore records the known patch and behavior but does not invent a complete runnable controller.
+The supplied archive contained the complete prototype, launcher, KUAL metadata/menu, and a separate `controller.sh`. These are committed as source files. The separate controller is retained for completeness but is not documented as the active launch path.
 
 The earlier native `powerd`/LIPC controller was not demonstrated to be working reliably. It is intentionally not included as an implementation or alternative architecture here.
 
