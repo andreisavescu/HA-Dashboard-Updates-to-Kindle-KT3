@@ -1,0 +1,18 @@
+{
+    "items": [
+        {
+            "name": "HA Dashboard",
+            "priority": 1,
+            "items": [
+                {
+                    "name": "Start HA Dashboard",
+                    "action": "./bin/launcher.sh",
+                    "params": "start",
+                    "exitmenu": false,
+                    "refresh": true,
+                    "status": false
+                }
+            ]
+        }
+    ]
+}
