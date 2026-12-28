@@ -4,14 +4,15 @@ Scripts, KUAL integration notes, and diagnostics for refreshing a Home Assistant
 
 > **Status:** Device-specific experimental project. The documented environment is a KT3 running firmware 5.16.2.1.1. Compatibility with other models and firmware is unverified.
 
-## Two separate controller architectures
+## Controller architecture
 
-This repository documents two approaches. They are **not interchangeable**:
+This repository documents one approach:
 
-1. **Merged `powerd` controller** — the earlier native LIPC event-loop implementation. It listens for Kindle power events and requests an RTC wake through `powerd`.
-2. **Direct RTC prototype** — a separate `rtcwake -d /dev/rtc0 -m mem` approach, later paired with a KUAL launcher and a low-battery `eips` overlay. The later session notes describe a 15-minute interval (`INTERVAL=900`).
+1. **Direct RTC prototype** — a separate `rtcwake -d /dev/rtc0 -m mem` approach, later paired with a KUAL launcher and a low-battery `eips` overlay. The later session notes describe a 15-minute interval (`INTERVAL=900`).
 
-The exact final on-device version was subsequently corrected in another troubleshooting session, but that correction has not yet been transcribed here. This repository is therefore a documentation and capture baseline, **not yet a ready-to-install release**.
+The earlier native `powerd`/LIPC controller was not demonstrated to be working reliably and is intentionally excluded from this project's documented implementation.
+
+The direct RTC suspend/resume mechanism was tested with two consecutive 60-second cycles. That established RTC0 wake capability on this device, but does not by itself establish that every part of the dashboard refresh and Wi-Fi recovery workflow is reliable. The full final prototype and launcher still need to be added before this can be called a ready-to-install release.
 
 ## Tested environment
 
@@ -29,8 +30,8 @@ Change the endpoint to your own Home Assistant image URL.
 
 ## Repository map
 
-- `docs/HANDOFF.md` — project history and the two controller architectures.
-- `docs/DIAGNOSTICS.md` — read-only Wi-Fi, LIPC, RTC, and capture notes.
+- `docs/HANDOFF.md` — project history and direct RTC prototype notes.
+- `docs/DIAGNOSTICS.md` — read-only Wi-Fi, RTC, and capture notes.
 - `scripts/capture/sample.sh` — five-second state sampler for an unattended capture.
 - `scripts/rtc-weather-prototype.PATCH.md` — exact known patch notes; the full device script is intentionally not fabricated.
 - `extensions/HA-Dashboard/README.md` — KUAL launcher requirements and patch reference.
@@ -80,7 +81,6 @@ Dash Sync is separate from HA-Dashboard. Keep its files and behavior independent
 - Validate shell scripts with `/bin/sh -n script.sh`.
 - Never run two controller instances concurrently.
 - Inspect processes before removing a lock directory.
-- Do not substitute the historical merged `powerd` controller for the later RTC prototype, or vice versa.
 - Do not deploy until the exact complete prototype and launcher have been added and tested on the target device.
 
 ## License
