@@ -1,25 +1,14 @@
 # KUAL extension: HA-Dashboard
 
-The device extension was located at:
+The supplied Kindle archive confirms this launch chain:
 
-```text
-/mnt/us/extensions/HA-Dashboard/
-```
+1. `config.xml` registers `menu.json`.
+2. `menu.json` maps **Start HA Dashboard** to `./bin/launcher.sh`.
+3. `bin/launcher.sh` copies `/mnt/us/rtc-weather-prototype.sh` to `/mnt/us/rtc-weather-2min.sh`, forces `INTERVAL=900`, waits 10 seconds, and starts the runtime copy.
+4. The prototype uses a 15-minute interval and displays a low-battery warning when the reported battery level is at or below 20%.
 
-The later session reported a launcher with a 10-second exit delay and a runtime copy of the RTC prototype. It also recorded this patch to force the copied runtime script to a 15-minute interval:
+The runtime filename `rtc-weather-2min.sh` and old “2-min” log wording are historical/misleading names. The configured interval is 900 seconds (15 minutes).
 
-```sh
-sed -i 's/^INTERVAL=[0-9]*$/INTERVAL=900/' "$RUN_SCRIPT"
-```
-
-This is a **patch reference**, not a complete launcher. The full tested launcher source was not included in the supplied handoff, so this repository intentionally does not invent a runnable `launcher.sh`.
-
-Before adding the real launcher, capture it from the Kindle and verify:
-- the exact source and destination paths,
-- whether it copies the prototype to `rtc-weather-2min.sh`,
-- its 10-second delay,
-- how it prevents duplicate instances,
-- how it handles stale locks and cleanup,
-- that it preserves the intended `INTERVAL=900`.
+`bin/controller.sh` was also present in the supplied extension folder, but the KUAL menu and launcher do not call it. Its role is not confirmed; do not treat it as the active controller.
 
 Do not modify the separate `usbnet`, `linkss`, `MRInstaller`, or `dashsync` extensions.
